@@ -22,6 +22,7 @@ import pandas as pd
 import re
 import requests
 from bs4 import BeautifulSoup
+import csv
 
 # Playwright (sync API). If you prefer async later, you can switch.
 from playwright.sync_api import sync_playwright, TimeoutError as PWTimeoutError
@@ -83,14 +84,24 @@ def extract_mailto_emails(html: str) -> list[str]:
 
 def read_file() -> list[str]:
     urls = []
-    with open("web_urls.txt", "r", encoding="utf-8") as f:
-        for line in f.readlines():
-            url = line.strip()
-            if not url:
+
+    with open("urls.csv", "r", encoding="utf-8") as f:
+        reader = csv.reader(f)
+
+        for row in reader:
+            if not row:
                 continue
+
+            url = row[0].strip()
+
+            if not url or url.lower() == "WEBSITE":
+                continue
+
             if not url.startswith("http"):
                 url = "https://" + url
+
             urls.append(url)
+
     return urls
 
 
